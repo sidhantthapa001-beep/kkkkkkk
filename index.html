@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Task & Study Planner</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+    body { background: #f1f5f9; color: #0f172a; padding: 2rem 1rem; }
+    .container { max-width: 520px; margin: auto; background: #fff; padding: 1.8rem; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
+    .row { display: flex; gap: 0.5rem; margin: 1rem 0; }
+    input { flex: 1; padding: 0.65rem; border: 1px solid #cbd5e1; border-radius: 8px; }
+    button { padding: 0.65rem 1rem; border: none; border-radius: 8px; background: #2563eb; color: #fff; font-weight: 600; cursor: pointer; }
+    .filters { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+    .filters button { background: #e2e8f0; color: #1e293b; font-size: 0.85rem; }
+    .filters button.active { background: #0f172a; color: #fff; }
+    li { list-style: none; display: flex; justify-content: space-between; align-items: center; padding: 0.7rem; border-bottom: 1px solid #e2e8f0; }
+    li.done span { text-decoration: line-through; color: #94a3b8; }
+    .del { background: #ef4444; padding: 0.35rem 0.65rem; font-size: 0.8rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Task & Study Planner</h2>
+    <div class="row">
+      <input id="taskInput" placeholder="Add a study task or assignment..." />
+      <button onclick="addTask()">Add</button>
+    </div>
+    <div class="filters">
+      <button class="active" onclick="setFilter('all', this)">All</button>
+      <button onclick="setFilter('pending', this)">Pending</button>
+      <button onclick="setFilter('done', this)">Completed</button>
+    </div>
+    <ul id="list"></ul>
+  </div>
+
+  <script>
+    let tasks = JSON.parse(localStorage.getItem("bcs353_tasks") || "[]");
+    let filter = "all";
+
+    function save() {
+      localStorage.setItem("bcs353_tasks", JSON.stringify(tasks));
+      render();
+    }
+    function addTask() {
+      const input = document.getElementById("taskInput");
+      if (!input.value.trim()) return;
+      tasks.push({ id: Date.now(), text: input.value.trim(), done: false });
+      input.value = "";
+      save();
+    }
+    function toggleTask(id) {
+      tasks = tasks.map(t => t.id === id ? { ...t, done: !t.done } : t);
+      save();
+    }
+    function deleteTask(id) {
+      tasks = tasks.filter(t => t.id !== id);
+      save();
+    }
+    function setFilter(f, btn) {
+      filter = f;
+      document.querySelectorAll(".filters button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      render();
+    }
+    function render() {
+      const visible = tasks.filter(t => filter === "all" ? true : filter === "done" ? t.done : !t.done);
+      document.getElementById("list").innerHTML = visible.map(t => `
+        <li class="${t.done ? "done" : ""}">
+          <span style="cursor:pointer" onclick="toggleTask(${t.id})">${t.done ? "✅" : "⬜"} ${t.text}</span>
+          <button class="del" onclick="deleteTask(${t.id})">Delete</button>
+        </li>
+      `).join("");
+    }
+    render();
+  </script>
+</body>
+</html>
